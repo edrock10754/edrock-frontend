@@ -1,0 +1,386 @@
+@import url("https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;500;600;700;800&display=swap");
+
+:root {
+  font-family: "Nunito", "Segoe UI", Arial, sans-serif;
+  color: #0b1020;
+}
+
+body {
+  margin: 0;
+  background: linear-gradient(135deg, #261447 0%, #1a2d6b 45%, #0f6ca8 100%);
+  min-height: 100vh;
+}
+
+.container {
+  max-width: 1280px;
+  margin: 1.5rem auto;
+  padding: 0 1rem;
+  position: relative;
+  isolation: isolate;
+}
+
+.card {
+  background: rgba(255, 255, 255, 0.88);
+  padding: 1.1rem 1.2rem;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 14px 34px rgba(11, 16, 32, 0.2);
+  margin-bottom: 1rem;
+  animation: riseIn 0.5s ease both;
+}
+
+input,
+select,
+button {
+  margin: 0.35rem 0;
+  padding: 0.62rem 0.75rem;
+  width: 100%;
+  max-width: 520px;
+  border-radius: 10px;
+  border: 1px solid #d4daf1;
+  background: #fff;
+  box-sizing: border-box;
+  transition: 0.2s ease;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+input:focus,
+select:focus {
+  outline: none;
+  border-color: #7c3aed;
+  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.15);
+}
+
+button {
+  cursor: pointer;
+  transition: 0.2s ease;
+  font-weight: 700;
+}
+
+button:hover {
+  transform: translateY(-2px) scale(1.01);
+}
+
+.error {
+  color: #b91c1c;
+  font-weight: 600;
+}
+
+.logout {
+  max-width: 110px;
+  margin-left: auto;
+  margin-bottom: 12px;
+}
+
+.danger {
+  background: #ef4444;
+  color: #fff;
+  border-color: #ef4444;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 10px;
+}
+
+.brand-kicker {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: #c4b5fd;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.muted {
+  color: #4c556f;
+}
+
+.primary {
+  background: linear-gradient(95deg, #7c3aed, #2563eb, #06b6d4);
+  color: #fff;
+  border: none;
+  box-shadow: 0 12px 22px rgba(37, 99, 235, 0.35);
+}
+
+.login-wrap {
+  min-height: 82vh;
+  display: grid;
+  grid-template-columns: 1fr 420px;
+  gap: 1.2rem;
+  align-items: center;
+}
+
+.login-left h1 {
+  font-family: "Baloo 2", "Nunito", sans-serif;
+  color: #ffffff;
+  font-size: 3rem;
+  line-height: 1.08;
+  letter-spacing: 0.01em;
+  margin: 0.3rem 0;
+  text-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+}
+
+.login-left .muted {
+  color: #dbeafe;
+}
+
+.login-card {
+  max-width: 420px;
+  margin-left: auto;
+  transform-origin: center;
+  animation: floatY 3.5s ease-in-out infinite;
+}
+
+.dashboard-shell {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 1rem;
+}
+
+.sidebar {
+  border-radius: 20px;
+  padding: 1rem;
+  background: linear-gradient(160deg, rgba(20, 24, 65, 0.9), rgba(31, 41, 96, 0.85));
+  color: #e2e8f0;
+  height: fit-content;
+  position: sticky;
+  top: 20px;
+  box-shadow: 0 12px 28px rgba(2, 6, 23, 0.4);
+}
+
+.menu {
+  display: grid;
+  gap: 8px;
+}
+
+.menu-item {
+  display: block;
+  max-width: none;
+  text-align: left;
+  border: 1px solid #1e293b;
+  background: rgba(17, 24, 39, 0.8);
+  color: #e2e8f0;
+  font-family: "Nunito", sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  padding: 0.62rem 0.75rem;
+  border-radius: 10px;
+}
+
+.menu-item.active {
+  border-color: #22d3ee;
+  background: linear-gradient(95deg, #7c3aed, #2563eb);
+}
+
+.hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.hero h1 {
+  font-family: "Baloo 2", "Nunito", sans-serif;
+  font-size: 2.2rem;
+  line-height: 1.1;
+  margin: 0.2rem 0;
+}
+
+.badge {
+  background: #ede9fe;
+  color: #6d28d9;
+  border: 1px solid #ddd6fe;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-weight: 700;
+}
+
+.glow {
+  box-shadow: 0 0 0 rgba(124, 58, 237, 0.1), 0 0 28px rgba(124, 58, 237, 0.3);
+}
+
+.stack {
+  display: grid;
+  gap: 12px;
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.kpi h3 {
+  font-family: "Baloo 2", "Nunito", sans-serif;
+  margin: 6px 0 0;
+  font-size: 1.65rem;
+  background: linear-gradient(90deg, #4338ca, #0369a1);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.toolbar .row {
+  display: grid;
+  grid-template-columns: 170px 260px 220px;
+  gap: 8px;
+  align-items: center;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  text-align: left;
+  border-bottom: 1px solid #e2e8f0;
+  padding: 9px 6px;
+}
+
+.table th {
+  font-family: "Nunito", sans-serif;
+  color: #4c1d95;
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 800;
+}
+
+.table tbody tr:hover {
+  background: rgba(196, 181, 253, 0.2);
+}
+
+.table td {
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.pill-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+}
+
+.pill {
+  font-family: "Baloo 2", "Nunito", sans-serif;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  backdrop-filter: blur(4px);
+  animation: pulse 2.2s ease-in-out infinite;
+}
+
+label {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #334155;
+  margin-top: 0.2rem;
+}
+
+input,
+select {
+  font-family: "Nunito", sans-serif;
+  font-size: 0.98rem;
+  font-weight: 600;
+}
+
+button {
+  font-family: "Nunito", sans-serif;
+  font-size: 0.98rem;
+}
+
+.fx {
+  position: fixed;
+  border-radius: 999px;
+  z-index: -1;
+  filter: blur(0.5px);
+}
+
+.fx-1 {
+  width: 280px;
+  height: 280px;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.45), rgba(56, 189, 248, 0.02));
+  top: 20px;
+  left: 20px;
+  animation: drift 11s ease-in-out infinite alternate;
+}
+
+.fx-2 {
+  width: 220px;
+  height: 220px;
+  background: radial-gradient(circle, rgba(168, 85, 247, 0.45), rgba(168, 85, 247, 0.04));
+  bottom: 30px;
+  right: 40px;
+  animation: drift 9s ease-in-out infinite alternate-reverse;
+}
+
+.fx-3 {
+  width: 170px;
+  height: 170px;
+  background: radial-gradient(circle, rgba(251, 146, 60, 0.45), rgba(251, 146, 60, 0.04));
+  top: 45%;
+  right: 15%;
+  animation: drift 7s ease-in-out infinite alternate;
+}
+
+@keyframes riseIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes floatY {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+@keyframes drift {
+  0% {
+    transform: translateY(0) translateX(0);
+  }
+  100% {
+    transform: translateY(-22px) translateX(16px);
+  }
+}
+
+@media (max-width: 960px) {
+  .login-wrap,
+  .dashboard-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .toolbar .row {
+    grid-template-columns: 1fr;
+  }
+}
