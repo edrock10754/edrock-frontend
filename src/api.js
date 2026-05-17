@@ -36,12 +36,20 @@ export const api = {
       body: JSON.stringify({ enable })
     }),
 
+  studentProfile: (token) => request("/student/profile", { headers: { Authorization: `Bearer ${token}` } }),
+  studentUpdateProfile: (token, body) =>
+    request("/student/profile", {
+      method: "PUT",
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify(body)
+    }),
   studentDashboard: (token) => request("/student/dashboard", { headers: { Authorization: `Bearer ${token}` } }),
   studentLeaderboard: (token) => request("/student/leaderboard", { headers: { Authorization: `Bearer ${token}` } }),
   studentLesson: (token, lessonId) =>
     request(`/student/lessons/${lessonId}`, { headers: { Authorization: `Bearer ${token}` } }),
   studentCompleteLesson: (token, lessonId) =>
     request(`/student/lessons/${lessonId}/complete`, { method: "POST", headers: { Authorization: `Bearer ${token}` } }),
+  studentQuizzes: (token) => request("/student/quizzes", { headers: { Authorization: `Bearer ${token}` } }),
   studentQuizStart: (token, quizId) =>
     request(`/student/quizzes/${quizId}`, { headers: { Authorization: `Bearer ${token}` } }),
   studentQuizSubmit: (token, quizId, answers) =>
