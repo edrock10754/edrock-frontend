@@ -79,17 +79,7 @@ export default function EditProfileModal({ token, onClose, onSaved }) {
         ) : (
           <form onSubmit={handleSave}>
             {error && <p className="error">{error}</p>}
-            {success && (
-              <p
-                style={{
-                  color: "#22c55e",
-                  fontWeight: 600,
-                  marginBottom: "1rem",
-                }}
-              >
-                {success}
-              </p>
-            )}
+            {success && <p className="success">{success}</p>}
 
             <label htmlFor="edit-first-name">First Name</label>
             <input

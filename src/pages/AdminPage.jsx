@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { api } from "../api";
 
-export default function AdminPage({ token }) {
+export default function AdminPage({ token, section = "learning" }) {
   const [analytics, setAnalytics] = useState(null);
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
@@ -12,7 +12,7 @@ export default function AdminPage({ token }) {
     firstName: "",
     lastName: "",
     role: "TEACHER",
-    schoolId: ""
+    schoolId: "",
   });
   const [classForm, setClassForm] = useState({ schoolId: "", name: "", teacherUserId: "" });
   const [waForm, setWaForm] = useState({ schoolId: "", webhookUrl: "", providerApiKey: "", enabled: false });
@@ -23,7 +23,7 @@ export default function AdminPage({ token }) {
     principalEmail: "",
     principalPassword: "",
     principalFirstName: "",
-    principalLastName: ""
+    principalLastName: "",
   });
 
   async function loadAnalytics() {
@@ -34,6 +34,12 @@ export default function AdminPage({ token }) {
       setError(e.message);
     }
   }
+
+  useEffect(() => {
+    if (section === "overview" || section === "progress") {
+      loadAnalytics();
+    }
+  }, [section, token]);
 
   async function createSchool(e) {
     e.preventDefault();
@@ -63,7 +69,7 @@ export default function AdminPage({ token }) {
         await api.adminCreateClass(token, {
           schoolId: Number(classForm.schoolId),
           name: classForm.name,
-          teacherUserId: Number(classForm.teacherUserId)
+          teacherUserId: Number(classForm.teacherUserId),
         })
       );
     } catch (e) {
@@ -79,7 +85,7 @@ export default function AdminPage({ token }) {
         await api.adminUpdateWhatsapp(token, Number(waForm.schoolId), {
           webhookUrl: waForm.webhookUrl,
           providerApiKey: waForm.providerApiKey,
-          enabled: waForm.enabled
+          enabled: waForm.enabled,
         })
       );
     } catch (e) {
@@ -87,33 +93,53 @@ export default function AdminPage({ token }) {
     }
   }
 
+  const kpiBlock = (
+    <div className="kpi-grid">
+      <div className="card kpi">
+        <p className="muted">Students</p>
+        <h3>{analytics?.totalStudents ?? "-"}</h3>
+      </div>
+      <div className="card kpi">
+        <p className="muted">Teachers</p>
+        <h3>{analytics?.totalTeachers ?? "-"}</h3>
+      </div>
+      <div className="card kpi">
+        <p className="muted">Classes</p>
+        <h3>{analytics?.totalClasses ?? "-"}</h3>
+      </div>
+    </div>
+  );
+
+  if (section === "overview") {
+    return (
+      <div className="stack portal-screen">
+        {error && <p className="error">{error}</p>}
+        {kpiBlock}
+        <p className="muted">Use Learning to create schools, users, and classes.</p>
+      </div>
+    );
+  }
+
+  if (section === "progress") {
+    return (
+      <div className="stack portal-screen">
+        {error && <p className="error">{error}</p>}
+        {kpiBlock}
+        <div className="card toolbar">
+          <h3 className="display-serif-xs">Analytics</h3>
+          <button type="button" className="primary btn-inline" onClick={loadAnalytics}>
+            Refresh analytics
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <section className="stack">
+    <div className="stack portal-screen">
       {error && <p className="error">{error}</p>}
-      <div className="kpi-grid">
-        <div className="card kpi">
-          <p className="muted">Total Students</p>
-          <h3>{analytics?.totalStudents ?? "-"}</h3>
-        </div>
-        <div className="card kpi">
-          <p className="muted">Total Teachers</p>
-          <h3>{analytics?.totalTeachers ?? "-"}</h3>
-        </div>
-        <div className="card kpi">
-          <p className="muted">Total Classes</p>
-          <h3>{analytics?.totalClasses ?? "-"}</h3>
-        </div>
-      </div>
-
-      <div className="card toolbar">
-        <h3>Administration Command Center</h3>
-        <button className="primary" onClick={loadAnalytics}>
-          Refresh Analytics
-        </button>
-      </div>
-
       <div className="card">
-        <h3>Create School + Principal Account</h3>
+        <h3 className="display-serif-xs">Create school</h3>
         <form onSubmit={createSchool} className="grid">
           {Object.keys(schoolForm).map((key) => (
             <input
@@ -123,12 +149,13 @@ export default function AdminPage({ token }) {
               onChange={(e) => setSchoolForm((prev) => ({ ...prev, [key]: e.target.value }))}
             />
           ))}
-          <button className="primary">Create School</button>
+          <button type="submit" className="primary">
+            Create school
+          </button>
         </form>
       </div>
-
       <div className="card">
-        <h3>Create User</h3>
+        <h3>Create user</h3>
         <form onSubmit={createUser} className="grid">
           {Object.keys(userForm).map((key) => (
             <input
@@ -138,12 +165,13 @@ export default function AdminPage({ token }) {
               onChange={(e) => setUserForm((prev) => ({ ...prev, [key]: e.target.value }))}
             />
           ))}
-          <button className="primary">Create User</button>
+          <button type="submit" className="primary">
+            Create user
+          </button>
         </form>
       </div>
-
       <div className="card">
-        <h3>Create Class</h3>
+        <h3>Create class</h3>
         <form onSubmit={createClass} className="grid">
           {Object.keys(classForm).map((key) => (
             <input
@@ -153,48 +181,35 @@ export default function AdminPage({ token }) {
               onChange={(e) => setClassForm((prev) => ({ ...prev, [key]: e.target.value }))}
             />
           ))}
-          <button className="primary">Create Class</button>
+          <button type="submit" className="primary">
+            Create class
+          </button>
         </form>
       </div>
-
       <div className="card">
-        <h3>Update WhatsApp Config</h3>
+        <h3>WhatsApp config</h3>
         <form onSubmit={updateWhatsapp} className="grid">
-          <input
-            placeholder="schoolId"
-            value={waForm.schoolId}
-            onChange={(e) => setWaForm((prev) => ({ ...prev, schoolId: e.target.value }))}
-          />
-          <input
-            placeholder="webhookUrl"
-            value={waForm.webhookUrl}
-            onChange={(e) => setWaForm((prev) => ({ ...prev, webhookUrl: e.target.value }))}
-          />
-          <input
-            placeholder="providerApiKey"
-            value={waForm.providerApiKey}
-            onChange={(e) => setWaForm((prev) => ({ ...prev, providerApiKey: e.target.value }))}
-          />
+          <input placeholder="schoolId" value={waForm.schoolId} onChange={(e) => setWaForm((p) => ({ ...p, schoolId: e.target.value }))} />
+          <input placeholder="webhookUrl" value={waForm.webhookUrl} onChange={(e) => setWaForm((p) => ({ ...p, webhookUrl: e.target.value }))} />
+          <input placeholder="providerApiKey" value={waForm.providerApiKey} onChange={(e) => setWaForm((p) => ({ ...p, providerApiKey: e.target.value }))} />
           <label>
-            <input
-              type="checkbox"
-              checked={waForm.enabled}
-              onChange={(e) => setWaForm((prev) => ({ ...prev, enabled: e.target.checked }))}
-            />
+            <input type="checkbox" checked={waForm.enabled} onChange={(e) => setWaForm((p) => ({ ...p, enabled: e.target.checked }))} />
             Enabled
           </label>
-          <button className="primary">Update WhatsApp</button>
+          <button type="submit" className="primary">
+            Update WhatsApp
+          </button>
         </form>
       </div>
-
       {result && (
         <div className="card">
-          <h3>Last Operation</h3>
+          <h3>Last operation</h3>
           <p>
-            School created with ID: <strong>{result.id}</strong> - {result.name}
+            Result ID: <strong>{result.id}</strong>
+            {result.name ? ` — ${result.name}` : ""}
           </p>
         </div>
       )}
-    </section>
+    </div>
   );
 }

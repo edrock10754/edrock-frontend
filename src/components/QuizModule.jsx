@@ -1,16 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { api } from "../api";
 
-function formatWhen(iso) {
-  if (!iso) return "—";
-  try {
-    return new Date(iso).toLocaleString();
-  } catch {
-    return "—";
-  }
-}
-
-/** Lists class quizzes and runs the full take-quiz → submit → feedback flow for students. */
+/** Lists class quizzes and runs the take-quiz → submit → feedback flow for students. */
 export default function QuizModule({ token, onQuizFinished }) {
   const [summaries, setSummaries] = useState([]);
   const [loadingList, setLoadingList] = useState(true);
@@ -55,14 +46,14 @@ export default function QuizModule({ token, onQuizFinished }) {
     if (!session) return;
     const missing = session.questions.filter((q) => answers[q.id] === undefined || answers[q.id] === null);
     if (missing.length > 0) {
-      setError("Answer every question before submitting.");
+      setError("Please answer every question before submitting.");
       return;
     }
     setBusy(true);
     setError("");
     try {
       const payload = {
-        answers: session.questions.map((q) => ({ questionId: q.id, selectedIndex: answers[q.id] }))
+        answers: session.questions.map((q) => ({ questionId: q.id, selectedIndex: answers[q.id] })),
       };
       const res = await api.studentQuizSubmit(token, session.quizId, payload);
       setResult(res);
@@ -86,75 +77,88 @@ export default function QuizModule({ token, onQuizFinished }) {
   return (
     <>
       <div className="card">
-        <h2 className="display-serif-xs">Academic Quizzes</h2>
-        <p className="muted">Assigned assessments from your class curriculum.</p>
+        <h2 className="display-serif-xs">✏️ Quiz time!</h2>
+        <p className="muted">Show what you learned — earn points and badges.</p>
         {error && !session && <p className="error">{error}</p>}
         {loadingList ? (
-          <p className="muted">Loading assessments…</p>
+          <p className="muted">Loading quizzes…</p>
         ) : summaries.length === 0 ? (
-          <p className="muted">No assessments are published for your class yet.</p>
+          <p className="muted">No quizzes yet. Check back soon! 📚</p>
         ) : (
-          <table className="table">
-            <thead>
-              <tr>
-                <th>Assessment</th>
-                <th>Subject</th>
-                <th>Performance</th>
-                <th />
-              </tr>
-            </thead>
-            <tbody>
-              {summaries.map((q) => (
-                <tr key={q.quizId}>
-                  <td>
-                    <div style={{ fontWeight: 600 }}>{q.title}</div>
-                    <div className="muted" style={{ fontSize: '0.8rem' }}>{q.questionCount} Questions</div>
-                  </td>
-                  <td><span className="badge glow" style={{ background: 'rgba(255,255,255,0.05)', boxShadow: 'none' }}>{q.subject || "General"}</span></td>
-                  <td>
-                    {q.bestScore != null ? (
-                      <div style={{ fontWeight: 700, color: 'var(--accent-secondary)' }}>
-                        {Math.round((q.bestScore / q.maxPossibleScore) * 100)}%
-                      </div>
-                    ) : (
-                      <span className="muted">—</span>
-                    )}
-                  </td>
-                  <td>
-                    <button type="button" className="btn-outline" style={{ padding: '0.4rem 1rem', width: 'auto' }} disabled={busy} onClick={() => startQuiz(q.quizId)}>
-                      Launch
-                    </button>
-                  </td>
+          <div className="table-wrap">
+            <table className="table">
+              <thead>
+                <tr>
+                  <th>Quiz</th>
+                  <th>Subject</th>
+                  <th>Best score</th>
+                  <th />
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {summaries.map((q) => (
+                  <tr key={q.quizId}>
+                    <td>
+                      <div style={{ fontWeight: 700 }}>{q.title}</div>
+                      <div className="muted" style={{ fontSize: "0.8rem" }}>
+                        {q.questionCount} questions
+                      </div>
+                    </td>
+                    <td>
+                      <span className="chip chip--quiz">{q.subject || "General"}</span>
+                    </td>
+                    <td>
+                      {q.bestScore != null ? (
+                        <strong style={{ color: "var(--green)" }}>
+                          {Math.round((q.bestScore / q.maxPossibleScore) * 100)}%
+                        </strong>
+                      ) : (
+                        <span className="muted">—</span>
+                      )}
+                    </td>
+                    <td>
+                      <button
+                        type="button"
+                        className="primary soft btn-inline"
+                        disabled={busy}
+                        onClick={() => startQuiz(q.quizId)}
+                      >
+                        Start quiz 🚀
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </div>
 
       {(session || (result && !session)) && (
         <div className="modal-overlay">
-          <div className="modal-backdrop" />
+          <div className="modal-backdrop" onClick={!busy ? closeRunner : undefined} />
           <div className="modal-panel">
             {session && (
               <>
-                <button type="button" className="text-like" style={{ marginBottom: '1.5rem' }} onClick={closeRunner} disabled={busy}>
-                  ← Abort Mission
+                <button type="button" className="text-like modal-back" onClick={closeRunner} disabled={busy}>
+                  ← Go back
                 </button>
-                <h2 className="modal-title">{session.title}</h2>
-                <p className="modal-subtitle">Precision is key. Read every prompt carefully.</p>
+                <h2 className="modal-title">🎯 {session.title}</h2>
+                <p className="modal-subtitle">Pick the best answer for each question. You&apos;ve got this!</p>
                 {error && <p className="error">{error}</p>}
-                
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem', marginBottom: '3rem' }}>
+
+                <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem", marginBottom: "2rem" }}>
                   {session.questions.map((q, idx) => (
                     <div key={q.id}>
-                      <p style={{ fontWeight: 600, marginBottom: '1rem' }}>{idx + 1}. {q.prompt}</p>
-                      <div style={{ display: 'grid', gap: '0.75rem' }}>
+                      <p style={{ fontWeight: 700, marginBottom: "0.75rem" }}>
+                        {idx + 1}. {q.prompt}
+                      </p>
+                      <div style={{ display: "grid", gap: "0.5rem" }}>
                         {(q.options || []).map((opt, oi) => (
                           <button
                             key={oi}
-                            className={answers[q.id] === oi ? "primary" : "btn-outline"}
-                            style={{ textAlign: 'left', padding: '1rem', marginTop: 0 }}
+                            type="button"
+                            className={`btn-outline quiz-option ${answers[q.id] === oi ? "is-selected" : ""}`}
                             onClick={() => setAnswers((a) => ({ ...a, [q.id]: oi }))}
                           >
                             {opt}
@@ -166,9 +170,11 @@ export default function QuizModule({ token, onQuizFinished }) {
                 </div>
 
                 <div className="modal-actions-split">
-                  <button type="button" className="btn-outline" disabled={busy} onClick={closeRunner}>Discard</button>
-                  <button type="button" className="primary" disabled={busy} onClick={submitQuiz}>
-                    {busy ? "Transmitting…" : "Submit Mission"}
+                  <button type="button" className="btn-outline" disabled={busy} onClick={closeRunner}>
+                    Cancel
+                  </button>
+                  <button type="button" className="primary" disabled={busy} onClick={submitQuiz} style={{ marginTop: 0 }}>
+                    {busy ? "Submitting…" : "Submit answers ✨"}
                   </button>
                 </div>
               </>
@@ -176,14 +182,22 @@ export default function QuizModule({ token, onQuizFinished }) {
 
             {result && !session && (
               <>
-                <h2 className="modal-title">Mission Report</h2>
-                <div className="card" style={{ background: 'rgba(255,255,255,0.03)', textAlign: 'center', padding: '3rem' }}>
-                  <p className="muted">Total Performance</p>
-                  <h1 className="display-serif" style={{ margin: 0 }}>{Math.round((result.score / result.maxScore) * 100)}%</h1>
-                  <p className="muted">{result.score} of {result.maxScore} correct</p>
+                <h2 className="modal-title">🎉 Great job!</h2>
+                <div className="quiz-result-score">
+                  <p className="muted">Your score</p>
+                  <p className="score-big">{Math.round((result.score / result.maxScore) * 100)}%</p>
+                  <p className="muted">
+                    {result.score} of {result.maxScore} correct
+                  </p>
+                  {(result.badgesEarned || []).length > 0 && (
+                    <p style={{ marginTop: "1rem", fontWeight: 700 }}>
+                      New badges: {(result.badgesEarned || []).join(", ")}
+                    </p>
+                  )}
                 </div>
-                
-                <button type="button" className="primary" onClick={closeRunner}>Return to Portal</button>
+                <button type="button" className="primary" onClick={closeRunner}>
+                  Back to dashboard
+                </button>
               </>
             )}
           </div>

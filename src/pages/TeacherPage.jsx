@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { api } from "../api";
 
 function fmtTime(iso) {
@@ -10,7 +10,7 @@ function fmtTime(iso) {
   }
 }
 
-export default function TeacherPage({ token }) {
+export default function TeacherPage({ token, section = "learning" }) {
   const [dashboard, setDashboard] = useState(null);
   const [classId, setClassId] = useState("");
   const [students, setStudents] = useState(null);
@@ -26,6 +26,10 @@ export default function TeacherPage({ token }) {
       setError(e.message);
     }
   }
+
+  useEffect(() => {
+    loadDashboard();
+  }, [token]);
 
   async function loadClassStudents() {
     if (!classId) return;
@@ -49,49 +53,35 @@ export default function TeacherPage({ token }) {
     }
   }
 
-  return (
-    <div className="stack-spaced">
-      {error && <p className="error">{error}</p>}
-      <div className="card">
-        <h2 className="display-serif-xs">Faculty Workspace</h2>
-        <p className="muted">Manage your classrooms, review student performance, and track curriculum progress.</p>
-        <div style={{ display: 'flex', gap: '1rem', marginTop: '1.5rem', flexWrap: 'wrap' }}>
-          <button className="primary" style={{ width: 'auto', marginTop: 0 }} onClick={loadDashboard}>
-            Sync Dashboard
-          </button>
-          <input style={{ width: '200px' }} placeholder="Enter Class ID" value={classId} onChange={(e) => setClassId(e.target.value)} />
-          <button type="button" className="btn-outline" style={{ width: 'auto' }} onClick={loadClassStudents}>
-            Load Roster
-          </button>
-        </div>
+  const kpiBlock = (
+    <div className="kpi-grid">
+      <div className="card kpi">
+        <p className="muted">Classes</p>
+        <h3>{dashboard?.classes?.length ?? "0"}</h3>
       </div>
-
-      <div className="kpi-grid">
-        <div className="card kpi">
-          <p className="muted">Active Classes</p>
-          <h3>{dashboard?.classes?.length ?? "0"}</h3>
-        </div>
-        <div className="card kpi">
-          <p className="muted">Pending Alerts</p>
-          <h3>{dashboard?.alerts?.length ?? "0"}</h3>
-        </div>
-        <div className="card kpi">
-          <p className="muted">Avg Attendance</p>
-          <h3>94%</h3>
-        </div>
-        <div className="card kpi">
-          <p className="muted">Curriculum Depth</p>
-          <h3>82%</h3>
-        </div>
+      <div className="card kpi">
+        <p className="muted">Alerts</p>
+        <h3>{dashboard?.alerts?.length ?? "0"}</h3>
       </div>
+      <div className="card kpi">
+        <p className="muted">Attendance</p>
+        <h3>94%</h3>
+      </div>
+      <div className="card kpi">
+        <p className="muted">Curriculum</p>
+        <h3>82%</h3>
+      </div>
+    </div>
+  );
 
-      <section className="card">
-        <h3 className="display-serif-xs">Classroom Overview</h3>
+  const classesTable = (
+    <section className="card">
+      <h3 className="display-serif-xs">Your classes</h3>
+      <div className="table-wrap">
         <table className="table">
           <thead>
             <tr>
-              <th>Class Name</th>
-              <th>Campus</th>
+              <th>Class</th>
               <th>Learners</th>
               <th />
             </tr>
@@ -99,8 +89,9 @@ export default function TeacherPage({ token }) {
           <tbody>
             {(dashboard?.classes || []).map((c) => (
               <tr key={c.id}>
-                <td style={{ fontWeight: 600 }}>{c.name}</td>
-                <td><span className="badge glow" style={{ background: 'rgba(255,255,255,0.05)', boxShadow: 'none' }}>Main Campus</span></td>
+                <td>
+                  <strong>{c.name}</strong>
+                </td>
                 <td>{c.studentCount}</td>
                 <td>
                   <button type="button" className="text-like" onClick={() => setClassId(String(c.id))}>
@@ -111,96 +102,182 @@ export default function TeacherPage({ token }) {
             ))}
           </tbody>
         </table>
-      </section>
+      </div>
+    </section>
+  );
 
-      <section className="card">
-        <h3 className="display-serif-xs">Learner Performance Roster</h3>
-        <p className="muted">Real-time analysis of student engagement and assessment averages.</p>
+  const rosterSection = (
+    <section className="card">
+      <h3 className="display-serif-xs">Class roster</h3>
+      <p className="muted">Engagement and quiz averages for each learner.</p>
+      <div className="table-wrap">
         <table className="table">
           <thead>
             <tr>
               <th>Learner</th>
               <th>Engagement</th>
-              <th>Quiz Avg</th>
-              <th>Absences</th>
+              <th>Quiz avg</th>
+              <th>Missed</th>
               <th />
             </tr>
           </thead>
           <tbody>
             {(students?.students || []).map((s) => (
               <tr key={s.id}>
-                <td style={{ fontWeight: 600 }}>{s.firstName} {s.lastName}</td>
                 <td>
-                  <span className="badge glow" style={{ 
-                    background: s.heatStatus === 'LOW' ? 'rgba(239, 68, 68, 0.1)' : 'rgba(34, 197, 94, 0.1)',
-                    color: s.heatStatus === 'LOW' ? '#ef4444' : '#22c55e',
-                    boxShadow: 'none'
-                  }}>
-                    {s.heatStatus}
-                  </span>
+                  <strong>{s.firstName}</strong>
                 </td>
-                <td style={{ fontWeight: 700 }}>{Number(s.avgQuizPercent || 0).toFixed(1)}%</td>
+                <td>
+                  <span className={`chip ${s.heatStatus === "LOW" ? "chip--warn" : "chip--success"}`}>{s.heatStatus}</span>
+                </td>
+                <td>
+                  <strong>{Number(s.avgQuizPercent || 0).toFixed(1)}%</strong>
+                </td>
                 <td>{s.missedLessons}</td>
                 <td>
-                  <button type="button" className="text-like" onClick={() => { setStudentId(String(s.id)); setProfile(null); }}>
-                    Inspect
+                  <button
+                    type="button"
+                    className="text-like"
+                    onClick={() => {
+                      setStudentId(String(s.id));
+                      setProfile(null);
+                    }}
+                  >
+                    View
                   </button>
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
+      </div>
 
-        <div style={{ marginTop: '3rem', borderTop: '1px solid var(--glass-border)', paddingTop: '2rem' }}>
-          <h4 className="display-serif-xs" style={{ fontSize: '1rem' }}>Detailed Inspection</h4>
-          <div style={{ display: 'flex', gap: '1rem', alignItems: 'flex-end', marginTop: '1rem' }}>
-            <div style={{ flex: 1 }}>
-              <label>Student System ID</label>
-              <input style={{ marginTop: 0 }} placeholder="Enter ID" value={studentId} onChange={(e) => setStudentId(e.target.value)} />
-            </div>
-            <button type="button" className="primary" style={{ width: 'auto', marginTop: 0 }} onClick={loadStudentProfile}>
-              Analyze History
-            </button>
-          </div>
+      <div className="toolbar-row" style={{ marginTop: "1.5rem", paddingTop: "1.5rem", borderTop: "1px solid var(--border-light)" }}>
+        <div style={{ flex: 1, minWidth: "140px" }}>
+          <label>Student ID</label>
+          <input placeholder="e.g. 4" value={studentId} onChange={(e) => setStudentId(e.target.value)} />
         </div>
+        <button type="button" className="primary btn-inline" onClick={loadStudentProfile}>
+          View profile
+        </button>
+      </div>
 
-        {profile && (
-          <div className="card" style={{ marginTop: '2rem', background: 'rgba(255,255,255,0.02)' }}>
-            <h4 style={{ color: 'var(--accent-secondary)' }}>{profile.firstName}&apos;s Academic Profile</h4>
-            <div style={{ display: 'flex', gap: '2rem', margin: '1rem 0' }}>
-              <div>
-                <p className="muted" style={{ fontSize: '0.8rem' }}>Completion</p>
-                <p style={{ fontWeight: 700, fontSize: '1.2rem' }}>{Number(profile.lessonCompletionRate ?? 0).toFixed(0)}%</p>
-              </div>
-              <div>
-                <p className="muted" style={{ fontSize: '0.8rem' }}>Class Rank</p>
-                <p style={{ fontWeight: 700, fontSize: '1.2rem' }}>#{profile.leaderboardRank ?? "—"}</p>
-              </div>
+      {profile && (
+        <div className="profile-card">
+          <h4 className="display-serif-xs">{profile.firstName}&apos;s profile</h4>
+          <div className="row" style={{ margin: "1rem 0" }}>
+            <div>
+              <p className="muted" style={{ fontSize: "0.8rem" }}>
+                Lessons complete
+              </p>
+              <p style={{ fontWeight: 800, fontSize: "1.2rem" }}>{Number(profile.lessonCompletionRate ?? 0).toFixed(0)}%</p>
             </div>
-            {profile.teacherNotes && <p className="card" style={{ padding: '1rem', background: 'rgba(255,255,255,0.05)' }}>{profile.teacherNotes}</p>}
-            
-            <h5 style={{ marginTop: '2rem', marginBottom: '1rem' }}>Historical Assessment Data</h5>
+            <div>
+              <p className="muted" style={{ fontSize: "0.8rem" }}>
+                Class rank
+              </p>
+              <p style={{ fontWeight: 800, fontSize: "1.2rem" }}>#{profile.leaderboardRank ?? "—"}</p>
+            </div>
+          </div>
+          {profile.teacherNotes && (
+            <p className="muted" style={{ fontStyle: "italic" }}>
+              {profile.teacherNotes}
+            </p>
+          )}
+          <h5 className="subcard-title">Quiz history</h5>
+          <div className="table-wrap">
             <table className="table">
               <thead>
                 <tr>
                   <th>Topic</th>
                   <th>Score</th>
-                  <th>Timestamp</th>
+                  <th>When</th>
                 </tr>
               </thead>
               <tbody>
                 {(profile.quizScores || []).map((z, i) => (
                   <tr key={`${z.quizTitle}-${i}-${z.completedAt}`}>
                     <td>{z.quizTitle}</td>
-                    <td style={{ fontWeight: 600 }}>{z.score} / {z.maxScore}</td>
-                    <td className="muted" style={{ fontSize: '0.85rem' }}>{fmtTime(z.completedAt)}</td>
+                    <td>
+                      <strong>
+                        {z.score} / {z.maxScore}
+                      </strong>
+                    </td>
+                    <td className="muted">{fmtTime(z.completedAt)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-        )}
-      </section>
+        </div>
+      )}
+    </section>
+  );
+
+  if (section === "overview") {
+    return (
+      <div className="stack-spaced portal-screen">
+        {error && <p className="error">{error}</p>}
+        {kpiBlock}
+        <p className="muted">Open Learning to manage classes and learners.</p>
+      </div>
+    );
+  }
+
+  if (section === "progress") {
+    return (
+      <div className="stack-spaced portal-screen">
+        {error && <p className="error">{error}</p>}
+        <div>
+          <h2 className="display-serif-xs">Alerts & insights</h2>
+          <p className="muted">Students who may need extra support.</p>
+        </div>
+        <section className="card">
+          {(dashboard?.alerts || []).length === 0 ? (
+            <p className="muted">No alerts right now — great job!</p>
+          ) : (
+            <div className="table-wrap">
+              <table className="table">
+                <thead>
+                  <tr>
+                    <th>Student</th>
+                    <th>Message</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {(dashboard?.alerts || []).map((a, i) => (
+                    <tr key={`${a.studentName}-${i}`}>
+                      <td>{a.studentName}</td>
+                      <td>{a.message}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      </div>
+    );
+  }
+
+  return (
+    <div className="stack-spaced portal-screen">
+      {error && <p className="error">{error}</p>}
+      <div className="card">
+        <h2 className="display-serif-xs">Teacher workspace</h2>
+        <p className="muted">See your classes, learners, and how everyone is doing.</p>
+        <div className="toolbar-row">
+          <button type="button" className="primary btn-inline" onClick={loadDashboard}>
+            Refresh
+          </button>
+          <input placeholder="Class ID" value={classId} onChange={(e) => setClassId(e.target.value)} />
+          <button type="button" className="btn-outline btn-inline" onClick={loadClassStudents}>
+            Load roster
+          </button>
+        </div>
+      </div>
+      {classesTable}
+      {rosterSection}
     </div>
   );
 }
